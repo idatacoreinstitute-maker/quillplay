@@ -7,6 +7,7 @@ locally on the visitor's device. Ad slots are house promos for now; replace
 them only after a parent-owned ad account is approved and privacy/consent
 copy is updated.
 """
+import hashlib
 import html
 import json
 import os
@@ -201,6 +202,21 @@ border-radius:18px;padding:14px 6px 11px;cursor:pointer;color:var(--muted)}
 .nav{gap:8px;padding:10px 0}.logo{font-size:1.15rem}.logo-mark{width:34px;height:34px}
 .nav nav{gap:2px}.nav nav a{padding:7px 9px;font-size:.95rem}
 .page-head h1{font-size:1.95rem}.page-head p{font-size:1rem}.stage{margin:16px 0}}
+
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--ink:#f4f1ea;--muted:#b8bdd0;--bg:#12131c;--card:#1d1f2b;--line:#34374a;
+--shadow:0 10px 30px rgba(0,0,0,.45)}
+body{background:radial-gradient(900px 500px at 85% -10%,#3a2b18 0,transparent 60%),
+radial-gradient(800px 500px at -10% 10%,#0d2f2c 0,transparent 55%),var(--bg)}
+header{background:rgba(18,19,28,.9)}
+.nav nav a:hover,.pill,.house,.why div,.stage,details,.sample-btn,.warp-mode{background:#1d1f2b}
+.prose p,.prose li{color:#d8dbe8}.prose table{background:#1d1f2b}.prose th{background:#2a2417}
+.field input,.field select,#typeBox,#wordBox{background:#171923;color:var(--ink)}
+.btn.alt{background:#1d1f2b;color:var(--ink);border-color:var(--ink)}
+.stat,.drop,#sentence{background:#171923}
+.warp-mode[aria-pressed="true"],.sample-btn[aria-pressed="true"]{background:#0d2f2c;color:#5eead4}
+.skip:focus{background:#1d1f2b}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 """
 
@@ -250,6 +266,9 @@ SITE_JS = r"""
   }
 })();
 """
+
+
+ASSET_V = hashlib.sha256((CSS + SITE_JS).encode()).hexdigest()[:10]
 
 
 def esc(s):
@@ -311,7 +330,7 @@ def page(slug, title, desc, body, keywords="", jsonld=None, og_type="website"):
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-512.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v={ASSET_V}">
 {ld}
 </head>
 <body>
@@ -333,7 +352,7 @@ def page(slug, title, desc, body, keywords="", jsonld=None, og_type="website"):
   </nav>
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 """
