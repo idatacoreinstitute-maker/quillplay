@@ -64,7 +64,7 @@ ITEMS = [
 BY_SLUG = {i["slug"]: i for i in ITEMS}
 
 CSS = r"""
-:root{--ink:#17203a;--muted:#5b6478;--bg:#fffaf2;--card:#fff;--line:#eadfce;
+:root{color-scheme:light;--ink:#17203a;--muted:#5b6478;--bg:#fffaf2;--card:#fff;--line:#eadfce;
 --coral:#ff6b5e;--teal:#0db5a6;--purple:#7c5cff;--amber:#f5a623;--blue:#2f80ed;
 --pink:#ef5da8;--green:#35b558;--lime:#84cc16;--shadow:0 10px 30px rgba(23,32,58,.10);--r:22px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -197,7 +197,10 @@ border-radius:18px;padding:14px 6px 11px;cursor:pointer;color:var(--muted)}
 .warp-controls input[type=range]{width:100%;accent-color:var(--teal)}
 #warpStatus{text-align:center;color:var(--muted);font-weight:800;margin:14px 0 0;min-height:1.5em}
 @media(max-width:640px){.daily a,.house a{margin-left:0}.stage{padding:16px}#arena{height:320px}.pad{height:120px}
-.warp-mode{font-size:.92rem;padding:11px 2px 9px}}
+.warp-mode{font-size:.92rem;padding:11px 2px 9px}
+.nav{gap:8px;padding:10px 0}.logo{font-size:1.15rem}.logo-mark{width:34px;height:34px}
+.nav nav{gap:2px}.nav nav a{padding:7px 9px;font-size:.95rem}
+.page-head h1{font-size:1.95rem}.page-head p{font-size:1rem}.stage{margin:16px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 """
 
@@ -304,6 +307,7 @@ def page(slug, title, desc, body, keywords="", jsonld=None, og_type="website"):
 <meta property="og:image" content="{SITE}/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fffaf2">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-512.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1210,7 +1214,7 @@ def stretcher_page():
   }
   function fitWrap(){
     var aspect=canvas.width/canvas.height;
-    wrap.style.maxWidth=Math.min(640,Math.max(280,620*aspect))+'px';
+    wrap.style.maxWidth=Math.min(640,Math.max(260,Math.min(620*aspect,window.innerHeight*0.62*aspect)))+'px';
   }
   function rememberOriginal(){
     original.width=canvas.width;original.height=canvas.height;
@@ -1241,7 +1245,8 @@ def stretcher_page():
     if(x1<x0||y1<y0)return;
     var sd=ctx.getImageData(0,0,W,H).data;
     var out=ctx.createImageData(x1-x0+1,y1-y0+1),od=out.data;
-    var s=strengthPct/100,k=0.01+s*0.055,ang=0.01+s*0.07,stretchScale=0.4+s*1.2;
+    var s=strengthPct/100,k=0.01+s*0.055,pinchK=0.02+s*0.11,ang=0.01+s*0.07,stretchScale=0.4+s*1.2;
+    if(useMode==='pinch')radius=radius*1.35;
     for(var y=y0;y<=y1;y++){
       for(var x=x0;x<=x1;x++){
         var px=x-cx,py=y-cy,dist=Math.sqrt(px*px+py*py),sx=x,sy=y;
@@ -1249,7 +1254,7 @@ def stretcher_page():
           var t=dist/radius,fall=(1-t*t);fall=fall*fall;
           if(useMode==='stretch'){sx=x-dx*stretchScale*fall;sy=y-dy*stretchScale*fall;}
           else if(useMode==='bloat'){var f=1-k*fall;sx=cx+px*f;sy=cy+py*f;}
-          else if(useMode==='pinch'){var f2=1+k*fall;sx=cx+px*f2;sy=cy+py*f2;}
+          else if(useMode==='pinch'){var f2=1+pinchK*fall;sx=cx+px*f2;sy=cy+py*f2;}
           else if(useMode==='swirl'){var a=ang*fall,cos=Math.cos(a),sin=Math.sin(a);
             sx=cx+px*cos+py*sin;sy=cy-px*sin+py*cos;}
         }
