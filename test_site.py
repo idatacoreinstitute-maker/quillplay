@@ -131,6 +131,7 @@ hooks = {
     "aim-trainer": ["arena", "target"],
     "typing-speed-test": ["sentence", "typeBox"],
     "memory-sequence-game": ["pad", "mStart"],
+    "face-stretcher": ["warpCanvas", "warpModes", "warpDownload", "warpBrush"],
     "fullscreen-countdown-timer": ["clock", "tFull"],
     "image-resizer-no-upload": ["drop", "download"],
     "word-counter": ["wordBox", "wWords"],

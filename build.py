@@ -40,6 +40,11 @@ ITEMS = [
          title="Memory Sequence Game — How Many Levels Can You Beat? | QuillPlay",
          desc="Play a free memory sequence game in your browser. Watch the pattern, repeat it from memory, climb levels, and beat your best score.",
          keywords="memory sequence game, memory game, simon game, brain training game"),
+    dict(slug="face-stretcher", kind="Tool", icon="🤪", color="lime",
+         name="Face Stretcher", short="Stretch, bloat, pinch & swirl any photo.",
+         title="Face Stretcher — Stretch, Bloat, Pinch & Swirl Photos Free | QuillPlay",
+         desc="Warp any photo free in your browser: stretch a forced smile, bloat the lips, pinch, and swirl. No upload, no sign-up — download your monster as a PNG.",
+         keywords="face stretcher, face warp, stretch photo online, bloat pinch swirl, funny face maker, liquify photo free"),
     dict(slug="fullscreen-countdown-timer", kind="Tool", icon="⏱️", color="blue",
          name="Fullscreen Countdown Timer", short="Big, clear, classroom-friendly timer.",
          title="Fullscreen Countdown Timer — Free Online Timer With Sound | QuillPlay",
@@ -61,7 +66,7 @@ BY_SLUG = {i["slug"]: i for i in ITEMS}
 CSS = r"""
 :root{--ink:#17203a;--muted:#5b6478;--bg:#fffaf2;--card:#fff;--line:#eadfce;
 --coral:#ff6b5e;--teal:#0db5a6;--purple:#7c5cff;--amber:#f5a623;--blue:#2f80ed;
---pink:#ef5da8;--green:#35b558;--shadow:0 10px 30px rgba(23,32,58,.10);--r:22px}
+--pink:#ef5da8;--green:#35b558;--lime:#84cc16;--shadow:0 10px 30px rgba(23,32,58,.10);--r:22px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 color:var(--ink);background:radial-gradient(900px 500px at 85% -10%,#ffe3c2 0,transparent 60%),
@@ -99,7 +104,7 @@ box-shadow:0 4px 16px rgba(23,32,58,.05);transition:transform .15s,box-shadow .1
 .kind{text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;color:var(--muted)}
 .best{color:var(--teal)}
 .c-coral{background:#ffe4e0}.c-teal{background:#d5f4f0}.c-purple{background:#e7e1ff}.c-amber{background:#ffefcf}
-.c-blue{background:#dbeafe}.c-pink{background:#ffe0f0}.c-green{background:#dcf5e3}
+.c-blue{background:#dbeafe}.c-pink{background:#ffe0f0}.c-green{background:#dcf5e3}.c-lime{background:#ecfccb}
 .house{margin:8px 0;background:#fff;border:2px dashed #e6cf9f;border-radius:var(--r);padding:20px 24px;
 display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .house strong{font-size:1.1rem}.house p{margin:2px 0;color:var(--muted)}
@@ -172,7 +177,27 @@ border-radius:18px;padding:20px;user-select:none}
 .drop.over{border-color:var(--teal);background:#eafffb}
 #preview{max-width:100%;max-height:360px;border-radius:16px;display:none;margin:16px auto}
 #wordBox{width:100%;min-height:220px;padding:18px;border:2px solid var(--line);border-radius:18px;resize:vertical}
-@media(max-width:640px){.daily a,.house a{margin-left:0}.stage{padding:16px}#arena{height:320px}.pad{height:120px}}
+/* face stretcher */
+.sample-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.sample-btn{appearance:none;border:2px solid var(--line);background:#fff;font:inherit;font-weight:900;
+border-radius:16px;padding:10px 16px;cursor:pointer}
+.sample-btn[aria-pressed="true"]{border-color:var(--teal);background:#eafffb;box-shadow:var(--shadow)}
+.warp-wrap{position:relative;margin:0 auto;max-width:640px}
+#warpCanvas{display:block;width:100%;height:auto;border-radius:20px;background:#e8f4ff;
+touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;box-shadow:var(--shadow)}
+#brushRing{position:absolute;border:2.5px solid rgba(255,255,255,.95);outline:2px solid rgba(23,32,58,.55);
+border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%)}
+.warp-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px auto 0;max-width:640px}
+.warp-mode{appearance:none;border:2px solid var(--line);background:#fff;font:inherit;font-weight:900;
+border-radius:18px;padding:14px 6px 11px;cursor:pointer;color:var(--muted)}
+.warp-mode .mi{display:block;font-size:1.55rem;line-height:1.15}
+.warp-mode[aria-pressed="true"]{border-color:var(--teal);background:#eafffb;color:#078a7d;box-shadow:var(--shadow)}
+.warp-controls{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:16px auto 0;max-width:640px}
+.warp-controls .field{flex:1 1 200px}
+.warp-controls input[type=range]{width:100%;accent-color:var(--teal)}
+#warpStatus{text-align:center;color:var(--muted);font-weight:800;margin:14px 0 0;min-height:1.5em}
+@media(max-width:640px){.daily a,.house a{margin-left:0}.stage{padding:16px}#arena{height:320px}.pad{height:120px}
+.warp-mode{font-size:.92rem;padding:11px 2px 9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 """
 
@@ -1047,6 +1072,370 @@ def image_page():
     return item_page(item, stage, prose, faqs)
 
 
+def stretcher_page():
+    item = BY_SLUG["face-stretcher"]
+    stage = r"""
+<div class="stage">
+  <div class="sample-row" role="group" aria-label="Choose a starting picture">
+    <strong>Start with:</strong>
+    <button class="sample-btn" type="button" data-sample="face" aria-pressed="true">😀 Face</button>
+    <button class="sample-btn" type="button" data-sample="cat" aria-pressed="false">🐱 Cat</button>
+    <button class="sample-btn" type="button" data-sample="rocket" aria-pressed="false">🚀 Rocket</button>
+    <button class="sample-btn" type="button" id="warpUpload">📷 Your photo</button>
+    <input id="warpFile" type="file" accept="image/*" hidden>
+  </div>
+  <div class="warp-wrap" id="warpWrap">
+    <canvas id="warpCanvas" width="720" height="720" role="img"
+      aria-label="Picture you can warp by dragging on it"></canvas>
+    <div id="brushRing" aria-hidden="true"></div>
+  </div>
+  <div class="warp-modes" id="warpModes" role="group" aria-label="Warp mode">
+    <button class="warp-mode" type="button" data-mode="stretch" aria-pressed="true"><span class="mi" aria-hidden="true">↔️</span>Stretch</button>
+    <button class="warp-mode" type="button" data-mode="bloat" aria-pressed="false"><span class="mi" aria-hidden="true">🎈</span>Bloat</button>
+    <button class="warp-mode" type="button" data-mode="pinch" aria-pressed="false"><span class="mi" aria-hidden="true">🤏</span>Pinch</button>
+    <button class="warp-mode" type="button" data-mode="swirl" aria-pressed="false"><span class="mi" aria-hidden="true">🌀</span>Swirl</button>
+  </div>
+  <div class="warp-controls">
+    <label class="field">Brush size <span id="brushVal">190</span>
+      <input id="warpBrush" type="range" min="60" max="700" value="190"></label>
+    <label class="field">Strength <span id="strengthVal">45%</span>
+      <input id="warpStrength" type="range" min="5" max="100" value="45"></label>
+  </div>
+  <p id="warpStatus" aria-live="polite"></p>
+  <div class="row" style="justify-content:center">
+    <button class="btn alt" id="warpUndo" type="button">↩ Undo</button>
+    <button class="btn alt" id="warpReset" type="button">↺ Reset</button>
+    <button class="btn alt" id="warpRandom" type="button">🎲 Random curse</button>
+    <button class="btn" id="warpDownload" type="button">⬇ Download PNG</button>
+    <button class="btn alt" id="warpShare" type="button">↗ Share</button>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-weight:700;margin:14px 0 0">
+    🔒 Your photo never leaves your device — all warping happens in your browser.</p>
+</div>
+<script>
+(function(){
+  var canvas=document.getElementById('warpCanvas'),
+      ctx=canvas.getContext('2d',{willReadFrequently:true}),
+      wrap=document.getElementById('warpWrap'),
+      ring=document.getElementById('brushRing'),
+      status=document.getElementById('warpStatus'),
+      brush=document.getElementById('warpBrush'),
+      strength=document.getElementById('warpStrength'),
+      undoBtn=document.getElementById('warpUndo'),
+      original=document.createElement('canvas'),
+      mode='stretch',activePointer=null,last=null,holdTimer=null,undoStack=[];
+  var hints={
+    stretch:'↔️ Drag on the picture to pull it. Try dragging the mouth corners up for a forced smile!',
+    bloat:'🎈 Press and hold on the lips to bloat them bigger and bigger. Release to stop!',
+    pinch:'🤏 Lapse Blue: press and hold to collapse everything under your finger into one point. Max brush = full singularity.',
+    swirl:'🌀 Press and hold to swirl it around like soft-serve ice cream.'
+  };
+  function setStatus(t){status.textContent=t;}
+  function ellipse(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+    if(fill){c.fillStyle=fill;c.fill();}}
+  function line(c,x1,y1,x2,y2,color,width){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);
+    c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();}
+  function drawFace(c,w,h){
+    var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#dff3ff');g.addColorStop(1,'#fff3d9');
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    ellipse(c,90,110,55,55,'rgba(255,209,102,.55)');ellipse(c,650,90,38,38,'rgba(13,181,166,.35)');
+    ellipse(c,640,620,70,70,'rgba(239,93,168,.25)');
+    ellipse(c,360,790,300,190,'#17203a');
+    c.fillStyle='#e8b183';c.fillRect(315,540,90,110);
+    ellipse(c,172,370,34,52,'#f4c69a');ellipse(c,548,370,34,52,'#f4c69a');
+    ellipse(c,360,320,208,248,'#3b2a20');
+    ellipse(c,360,360,186,222,'#f4c69a');
+    ellipse(c,360,172,188,78,'#3b2a20');ellipse(c,360,222,172,66,'#f4c69a');
+    line(c,238,300,318,288,'#3b2a20',15);line(c,402,288,482,300,'#3b2a20',15);
+    ellipse(c,278,345,34,40,'#ffffff');ellipse(c,442,345,34,40,'#ffffff');
+    ellipse(c,278,350,16,22,'#17203a');ellipse(c,442,350,16,22,'#17203a');
+    ellipse(c,284,342,6,8,'#ffffff');ellipse(c,448,342,6,8,'#ffffff');
+    line(c,360,370,342,438,'#d99a68',10);line(c,342,438,374,438,'#d99a68',10);
+    ellipse(c,232,452,42,24,'rgba(255,120,150,.45)');ellipse(c,488,452,42,24,'rgba(255,120,150,.45)');
+    ellipse(c,360,508,108,60,'#d94f70');ellipse(c,360,508,84,42,'#7f1d2d');
+    ellipse(c,360,484,68,22,'#ffffff');ellipse(c,360,532,46,20,'#ff8fa3');
+    line(c,238,478,262,502,'#d99a68',8);line(c,482,478,458,502,'#d99a68',8);
+  }
+  function drawCat(c,w,h){
+    var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#d9f6f1');g.addColorStop(1,'#fff3d9');
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    ellipse(c,100,620,70,70,'rgba(245,166,35,.35)');ellipse(c,640,120,48,48,'rgba(124,92,255,.28)');
+    ellipse(c,360,800,290,190,'#f59e42');
+    c.fillStyle='#f59e42';
+    c.beginPath();c.moveTo(190,300);c.lineTo(215,105);c.lineTo(350,215);c.closePath();c.fill();
+    c.beginPath();c.moveTo(530,300);c.lineTo(505,105);c.lineTo(370,215);c.closePath();c.fill();
+    c.fillStyle='#ffb3c2';
+    c.beginPath();c.moveTo(225,265);c.lineTo(238,155);c.lineTo(315,222);c.closePath();c.fill();
+    c.beginPath();c.moveTo(495,265);c.lineTo(482,155);c.lineTo(405,222);c.closePath();c.fill();
+    ellipse(c,360,385,212,198,'#f7a94b');
+    line(c,315,205,315,255,'#d97706',14);line(c,360,195,360,250,'#d97706',14);
+    line(c,405,205,405,255,'#d97706',14);
+    line(c,175,380,230,392,'#d97706',12);line(c,545,380,490,392,'#d97706',12);
+    ellipse(c,360,480,118,82,'#fff7ea');
+    ellipse(c,278,365,30,42,'#17203a');ellipse(c,442,365,30,42,'#17203a');
+    ellipse(c,288,348,10,14,'#ffffff');ellipse(c,452,348,10,14,'#ffffff');
+    c.fillStyle='#ef5da8';c.beginPath();c.moveTo(332,448);c.lineTo(388,448);
+    c.lineTo(360,482);c.closePath();c.fill();
+    line(c,360,482,360,502,'#9a3412',8);
+    c.beginPath();c.arc(330,500,30,0.15*Math.PI,0.95*Math.PI);
+    c.strokeStyle='#9a3412';c.lineWidth=8;c.lineCap='round';c.stroke();
+    c.beginPath();c.arc(390,500,30,0.05*Math.PI,0.85*Math.PI);c.stroke();
+    line(c,120,455,245,470,'#ffffff',7);line(c,125,505,245,495,'#ffffff',7);
+    line(c,600,455,475,470,'#ffffff',7);line(c,595,505,475,495,'#ffffff',7);
+    ellipse(c,360,640,120,34,'#0db5a6');ellipse(c,360,668,26,26,'#ffd166');
+  }
+  function drawRocket(c,w,h){
+    var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#131a33');g.addColorStop(1,'#3b2d7a');
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    for(var i=0;i<110;i++){var sx=(i*137+53)%720,sy=(i*89+31)%720;
+      ellipse(c,sx,sy,i%7===0?4:2,i%7===0?4:2,'rgba(255,255,255,.9)');}
+    ellipse(c,105,625,92,92,'#7c5cff');
+    c.beginPath();c.ellipse(105,625,150,36,-0.35,0,Math.PI*2);
+    c.strokeStyle='#ffd166';c.lineWidth=14;c.stroke();
+    ellipse(c,625,110,42,42,'#f8fafc');ellipse(c,610,98,10,10,'#cbd5e1');
+    ellipse(c,360,655,58,105,'#ff8a3d');ellipse(c,360,640,34,78,'#ffd166');
+    c.fillStyle='#ff6b5e';
+    c.beginPath();c.moveTo(285,470);c.lineTo(185,610);c.lineTo(300,590);c.closePath();c.fill();
+    c.beginPath();c.moveTo(435,470);c.lineTo(535,610);c.lineTo(420,590);c.closePath();c.fill();
+    c.fillStyle='#f8fafc';c.beginPath();c.moveTo(360,70);
+    c.quadraticCurveTo(470,220,445,470);c.quadraticCurveTo(440,590,360,590);
+    c.quadraticCurveTo(280,590,275,470);c.quadraticCurveTo(250,220,360,70);c.fill();
+    c.fillStyle='#ff6b5e';c.beginPath();c.moveTo(360,70);
+    c.quadraticCurveTo(425,160,442,255);c.quadraticCurveTo(360,215,278,255);
+    c.quadraticCurveTo(295,160,360,70);c.fill();
+    ellipse(c,360,360,72,72,'#0db5a6');ellipse(c,360,360,56,56,'#bdefff');
+    ellipse(c,338,338,18,18,'rgba(255,255,255,.85)');
+    ellipse(c,360,505,20,20,'#ffd166');
+    ellipse(c,255,665,48,30,'rgba(255,255,255,.75)');ellipse(c,465,665,52,32,'rgba(255,255,255,.75)');
+  }
+  function fitWrap(){
+    var aspect=canvas.width/canvas.height;
+    wrap.style.maxWidth=Math.min(640,Math.max(280,620*aspect))+'px';
+  }
+  function rememberOriginal(){
+    original.width=canvas.width;original.height=canvas.height;
+    original.getContext('2d').drawImage(canvas,0,0);
+  }
+  function updateUndo(){undoBtn.disabled=undoStack.length===0;}
+  function pushUndo(){
+    try{undoStack.push(ctx.getImageData(0,0,canvas.width,canvas.height));
+      if(undoStack.length>8)undoStack.shift();}catch(e){}
+    updateUndo();
+  }
+  function loadSample(name){
+    canvas.width=720;canvas.height=720;
+    if(name==='cat')drawCat(ctx,720,720);
+    else if(name==='rocket')drawRocket(ctx,720,720);
+    else drawFace(ctx,720,720);
+    rememberOriginal();undoStack=[];updateUndo();fitWrap();
+    document.querySelectorAll('[data-sample]').forEach(function(b){
+      b.setAttribute('aria-pressed',b.getAttribute('data-sample')===name?'true':'false');});
+    setStatus(hints[mode]);
+  }
+  function brushRadius(){return parseInt(brush.value,10)/2*canvas.width/720;}
+  function strengthVal(){return parseInt(strength.value,10);}
+  function applyWarp(cx,cy,dx,dy,useMode,radius,strengthPct){
+    var W=canvas.width,H=canvas.height;
+    var x0=Math.max(0,Math.floor(cx-radius)),x1=Math.min(W-1,Math.ceil(cx+radius));
+    var y0=Math.max(0,Math.floor(cy-radius)),y1=Math.min(H-1,Math.ceil(cy+radius));
+    if(x1<x0||y1<y0)return;
+    var sd=ctx.getImageData(0,0,W,H).data;
+    var out=ctx.createImageData(x1-x0+1,y1-y0+1),od=out.data;
+    var s=strengthPct/100,k=0.01+s*0.055,ang=0.01+s*0.07,stretchScale=0.4+s*1.2;
+    for(var y=y0;y<=y1;y++){
+      for(var x=x0;x<=x1;x++){
+        var px=x-cx,py=y-cy,dist=Math.sqrt(px*px+py*py),sx=x,sy=y;
+        if(dist<radius){
+          var t=dist/radius,fall=(1-t*t);fall=fall*fall;
+          if(useMode==='stretch'){sx=x-dx*stretchScale*fall;sy=y-dy*stretchScale*fall;}
+          else if(useMode==='bloat'){var f=1-k*fall;sx=cx+px*f;sy=cy+py*f;}
+          else if(useMode==='pinch'){var f2=1+k*fall;sx=cx+px*f2;sy=cy+py*f2;}
+          else if(useMode==='swirl'){var a=ang*fall,cos=Math.cos(a),sin=Math.sin(a);
+            sx=cx+px*cos+py*sin;sy=cy-px*sin+py*cos;}
+        }
+        sx=Math.max(0,Math.min(W-1.001,sx));sy=Math.max(0,Math.min(H-1.001,sy));
+        var ix=Math.floor(sx),iy=Math.floor(sy),fx=sx-ix,fy=sy-iy;
+        var jx=Math.min(W-1,ix+1),jy=Math.min(H-1,iy+1);
+        var i00=(iy*W+ix)*4,i10=(iy*W+jx)*4,i01=(jy*W+ix)*4,i11=(jy*W+jx)*4;
+        var oi=((y-y0)*(x1-x0+1)+(x-x0))*4;
+        for(var ch=0;ch<4;ch++){
+          var top=sd[i00+ch]*(1-fx)+sd[i10+ch]*fx;
+          var bot=sd[i01+ch]*(1-fx)+sd[i11+ch]*fx;
+          od[oi+ch]=top*(1-fy)+bot*fy;
+        }
+      }
+    }
+    ctx.putImageData(out,x0,y0);
+  }
+  function pointerPos(e){
+    var rect=canvas.getBoundingClientRect();
+    return {x:(e.clientX-rect.left)*canvas.width/rect.width,
+            y:(e.clientY-rect.top)*canvas.height/rect.height,rect:rect};
+  }
+  function moveRing(e){
+    var rect=canvas.getBoundingClientRect();
+    var d=parseInt(brush.value,10)*rect.width/720;
+    ring.style.width=d+'px';ring.style.height=d+'px';
+    ring.style.left=(e.clientX-rect.left)+'px';
+    ring.style.top=(e.clientY-rect.top)+'px';
+    ring.style.display='block';
+  }
+  function stopHold(){if(holdTimer){clearInterval(holdTimer);holdTimer=null;}}
+  function endPointer(e){
+    if(activePointer===null)return;
+    if(e&&e.pointerId!==undefined&&e.pointerId!==activePointer)return;
+    activePointer=null;last=null;stopHold();
+  }
+  canvas.addEventListener('pointerdown',function(e){
+    if(activePointer!==null)return;
+    e.preventDefault();
+    try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+    activePointer=e.pointerId;pushUndo();last=pointerPos(e);moveRing(e);
+    if(mode!=='stretch'){
+      applyWarp(last.x,last.y,0,0,mode,brushRadius(),strengthVal());
+      stopHold();
+      holdTimer=setInterval(function(){
+        if(last&&activePointer!==null)
+          applyWarp(last.x,last.y,0,0,mode,brushRadius(),strengthVal());
+      },70);
+    }
+  });
+  canvas.addEventListener('pointermove',function(e){
+    moveRing(e);
+    if(activePointer!==e.pointerId)return;
+    var p=pointerPos(e);
+    if(mode==='stretch'&&last){
+      var dx=p.x-last.x,dy=p.y-last.y;
+      if(dx||dy)applyWarp(p.x,p.y,dx,dy,mode,brushRadius(),strengthVal());
+    }
+    last=p;
+  });
+  canvas.addEventListener('pointerup',endPointer);
+  canvas.addEventListener('pointercancel',endPointer);
+  canvas.addEventListener('pointerleave',function(){
+    if(activePointer===null)ring.style.display='none';});
+  window.addEventListener('blur',function(){endPointer(null);});
+  canvas.addEventListener('contextmenu',function(e){e.preventDefault();});
+  document.querySelectorAll('.warp-mode').forEach(function(b){
+    b.addEventListener('click',function(){
+      mode=b.getAttribute('data-mode');stopHold();
+      document.querySelectorAll('.warp-mode').forEach(function(o){
+        o.setAttribute('aria-pressed',o===b?'true':'false');});
+      setStatus(hints[mode]);
+    });
+  });
+  document.querySelectorAll('[data-sample]').forEach(function(b){
+    b.addEventListener('click',function(){loadSample(b.getAttribute('data-sample'));});
+  });
+  var fileInput=document.getElementById('warpFile');
+  document.getElementById('warpUpload').addEventListener('click',function(){fileInput.click();});
+  function loadFile(f){
+    if(!f)return;
+    if(f.type&&f.type.indexOf('image/')!==0){
+      setStatus('That file is not an image — try a JPG, PNG, or WebP.');return;}
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onload=function(){
+      var scale=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight));
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      URL.revokeObjectURL(url);
+      rememberOriginal();undoStack=[];updateUndo();fitWrap();
+      document.querySelectorAll('[data-sample]').forEach(function(b){
+        b.setAttribute('aria-pressed','false');});
+      setStatus('📷 Your photo is in — and it never left your device. '+hints[mode]);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);
+      setStatus('That image could not be read in this browser. Try a JPG, PNG, or WebP.');};
+    img.src=url;
+  }
+  fileInput.addEventListener('change',function(){loadFile(fileInput.files[0]);fileInput.value='';});
+  ['dragenter','dragover'].forEach(function(ev){
+    wrap.addEventListener(ev,function(e){e.preventDefault();});});
+  wrap.addEventListener('drop',function(e){
+    e.preventDefault();loadFile(e.dataTransfer.files[0]);});
+  brush.addEventListener('input',function(){
+    document.getElementById('brushVal').textContent=brush.value;});
+  strength.addEventListener('input',function(){
+    document.getElementById('strengthVal').textContent=strength.value+'%';});
+  undoBtn.addEventListener('click',function(){
+    var prev=undoStack.pop();updateUndo();
+    if(prev&&prev.width===canvas.width&&prev.height===canvas.height){
+      ctx.putImageData(prev,0,0);setStatus('↩ Undone. The monster retreats… for now.');}
+  });
+  document.getElementById('warpReset').addEventListener('click',function(){
+    pushUndo();ctx.drawImage(original,0,0);
+    setStatus('↺ Back to normal. Boring. Warp it again!');});
+  document.getElementById('warpRandom').addEventListener('click',function(){
+    pushUndo();
+    var modes=['stretch','bloat','pinch','swirl'],W=canvas.width,H=canvas.height;
+    for(var i=0;i<9;i++){
+      var m=modes[Math.floor(Math.random()*modes.length)];
+      var cx=W*(0.25+Math.random()*0.5),cy=H*(0.25+Math.random()*0.5);
+      var radius=(90+Math.random()*170)*W/720;
+      var str=55+Math.random()*45;
+      var reps=m==='stretch'?1:4;
+      for(var r=0;r<reps;r++)
+        applyWarp(cx,cy,(Math.random()*170-85)*W/720,(Math.random()*170-85)*H/720,
+                  m,radius,str);
+    }
+    setStatus('🎲 Random curse applied! Download it before it escapes.');
+  });
+  function downloadBlob(blob){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='quillplay-face-stretcher.png';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  }
+  document.getElementById('warpDownload').addEventListener('click',function(){
+    canvas.toBlob(function(blob){
+      if(blob){downloadBlob(blob);setStatus('⬇ Saved! Send the monster to a friend.');}
+    },'image/png');
+  });
+  document.getElementById('warpShare').addEventListener('click',function(){
+    canvas.toBlob(function(blob){
+      if(!blob)return;
+      var file=null;
+      try{file=new File([blob],'quillplay-face-stretcher.png',{type:'image/png'});}catch(e){}
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:'QuillPlay Face Stretcher',
+          text:'I made this monster on QuillPlay 🤪'}).catch(function(){});
+      }else{
+        downloadBlob(blob);
+        if(window.qpToast)qpToast('Sharing is not available here — PNG downloaded instead ⬇');
+      }
+    },'image/png');
+  });
+  window.qpFaceStretcher={applyWarp:applyWarp,loadSample:loadSample,canvas:canvas};
+  loadSample('face');
+})();
+</script>"""
+    prose = """
+<h2>How to stretch a face (the forced-smile recipe)</h2>
+<p>Pick the built-in face, the cat, the rocket, or <strong>your own photo</strong>, then warp it with four tools. <strong>Stretch</strong> pulls whatever you drag — grab the corners of a mouth and drag them up and out for a glorious forced smile. <strong>Bloat</strong> inflates whatever you press and hold, which is how lips become enormous. <strong>Pinch</strong> shrinks a spot down to a tiny point, and <strong>Swirl</strong> twists it around like soft-serve. Bigger brush, bigger disaster; higher strength, faster disaster.</p>
+<h2>The four warp tools</h2>
+<table><tr><th>Tool</th><th>What it does</th><th>Best on</th></tr>
+<tr><td>↔️ Stretch</td><td>Drags pixels where your finger goes</td><td>Mouth corners, noses, foreheads</td></tr>
+<tr><td>🎈 Bloat</td><td>Inflates while you hold</td><td>Lips, eyes, cheeks, bellies</td></tr>
+<tr><td>🤏 Pinch</td><td>Collapses everything into one point while you hold — Lapse Blue</td><td>Noses, chins, whole heads, entire faces</td></tr>
+<tr><td>🌀 Swirl</td><td>Twists while you hold</td><td>Eyes, patterns, anything brave</td></tr></table>
+<p>Made a mistake? <strong>Undo</strong> takes back your last stroke, <strong>Reset</strong> restores the original picture, and <strong>Random curse</strong> lets fate do the warping for you. When the monster is ready, download it as a PNG or share it straight to a friend.</p>
+<h2>Private by design</h2>
+<p>Your photo is <strong>never uploaded</strong>. The warping code runs entirely in your browser tab on your own device — you can load this page, turn on airplane mode, and keep stretching. Nothing is saved on a server, because there is no server involved at all.</p>
+"""
+    faqs = [
+        ("Is my photo uploaded anywhere?",
+         "No. The Face Stretcher runs completely in your browser. Your photo stays on your device the whole time, and closing the tab erases it."),
+        ("How do I make the giant-lips look?",
+         "Choose Bloat, make the brush about as wide as the mouth, then press and hold right on the lips. Hold longer for bigger lips, and use Undo if you go too far. You will go too far."),
+        ("Can I stretch a photo of a famous person?",
+         "You can load any photo from your own device and warp it for fun. Just keep it playful — do not use warped pictures to pretend someone really said or did something."),
+        ("Why does my photo download at a smaller size?",
+         "Photos are capped at 720 pixels on the longest side so warping stays fast and smooth on phones. That is plenty for sharing, stickers, and profile-picture crimes."),
+    ]
+    return item_page(item, stage, prose, faqs)
+
+
 def word_page():
     item = BY_SLUG["word-counter"]
     stage = """
@@ -1120,7 +1509,7 @@ def about_page():
 <p>A tiny independent platform of free mini games and useful tools — built to be instant, private, and fun.</p></div>
 <div class="prose">
 <h2>What is QuillPlay?</h2>
-<p>QuillPlay is a collection of browser games and tools that need no download and no account: a reaction time test, aim trainer, typing speed test, memory sequence game, fullscreen countdown timer, private image resizer, and word counter. Open a page and it just works, on a phone, tablet, Chromebook, or PC.</p>
+<p>QuillPlay is a collection of browser games and tools that need no download and no account: a reaction time test, aim trainer, typing speed test, memory sequence game, face stretcher, fullscreen countdown timer, private image resizer, and word counter. Open a page and it just works, on a phone, tablet, Chromebook, or PC.</p>
 <h2>Our rules</h2>
 <ul>
 <li><strong>Instant:</strong> no sign-up walls, no fake download buttons, no waiting rooms.</li>
@@ -1150,7 +1539,7 @@ def privacy_page():
 <h2>What stays on your device</h2>
 <ul>
 <li><strong>Best scores and daily streak:</strong> saved in your browser’s local storage so the games can show your records. Clearing your browser data removes them.</li>
-<li><strong>Images:</strong> the image resizer processes files locally in your browser. Images are never uploaded.</li>
+<li><strong>Images:</strong> the image resizer and face stretcher process files locally in your browser. Images are never uploaded.</li>
 <li><strong>Text:</strong> the word counter and typing test run locally. Text is never uploaded or stored by us.</li>
 </ul>
 <h2>Hosting logs</h2>
@@ -1354,6 +1743,7 @@ def main():
         "aim-trainer": aim_page(),
         "typing-speed-test": typing_page(),
         "memory-sequence-game": memory_page(),
+        "face-stretcher": stretcher_page(),
         "fullscreen-countdown-timer": timer_page(),
         "image-resizer-no-upload": image_page(),
         "word-counter": word_page(),

@@ -9,7 +9,8 @@ counting run locally on the visitor's device.
 - `/` home with daily challenge + streak
 - Games: `/reaction-time-test/`, `/aim-trainer/`, `/typing-speed-test/`,
   `/memory-sequence-game/`
-- Tools: `/fullscreen-countdown-timer/`, `/image-resizer-no-upload/`,
+- Tools: `/face-stretcher/` (stretch/bloat/pinch/swirl photos locally),
+  `/fullscreen-countdown-timer/`, `/image-resizer-no-upload/`,
   `/word-counter/`
 - `/about/`, `/privacy/`, sitemap, robots, manifest, OG image
 
